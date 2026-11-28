@@ -107,3 +107,15 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .bottom nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: .75rem; }
 .bottom nav a { color: var(--muted); }
 .bottom p { margin: 0; }
+
+/* 첫 화면에서 '어린이'가 아동용으로 읽히지 않게 붙이는 한 줄 */
+.hero .note {
+  margin: 1rem 0 0;
+  padding: .7rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: var(--card);
+  color: var(--muted);
+  font-size: .9375rem;
+}
+.hero .note strong { color: var(--fg); }

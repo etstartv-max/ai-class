@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { marked } from 'marked';
-import { SITE_NAME, SITE_URL, SITE_DESC, AUTHOR, LOCALE, CATEGORY_MIN, ADSENSE_CLIENT } from './site.config.mjs';
+import { SITE_NAME, SITE_URL, SITE_DESC, SITE_TAGLINE, AUTHOR, LOCALE, CATEGORY_MIN, ADSENSE_CLIENT } from './site.config.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(ROOT, 'dist');
@@ -125,7 +125,11 @@ fs.rmSync(OUT, { recursive: true, force: true });
 
 write('index.html', shell({
   url: '/', title: SITE_NAME, description: SITE_DESC,
-  body: `<section class="hero"><h1>${esc(SITE_NAME)}</h1><p class="lead">${esc(SITE_DESC)}</p></section>
+  body: `<section class="hero">
+<h1>${esc(SITE_NAME)}</h1>
+<p class="lead">${esc(SITE_DESC)}</p>
+<p class="note">${esc(SITE_TAGLINE).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p>
+</section>
 <h2 class="section">최근 글</h2>
 <ul class="cards">${posts.slice(0, 10).map(card).join('')}</ul>
 ${posts.length > 10 ? '<p class="more"><a href="/posts/">글 전체 보기</a></p>' : ''}`,

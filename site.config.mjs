@@ -1,8 +1,10 @@
-// 사이트 이름과 주소는 아직 안 정했다. 정해지면 이 파일 두 줄만 고치면 전부 따라 바뀐다.
-export const SITE_NAME = 'AI 해보니';          // 임시 이름
+// 이름은 정해졌고(2026-11-28) 주소는 아직이다. 정해지면 SITE_URL 한 줄만 고치면 전부 따라 바뀐다.
+export const SITE_NAME = 'AI 어린이';
 export const SITE_URL = 'https://example.com';  // 끝에 / 없이. 도메인 정해지면 바꾼다
-export const SITE_DESC = 'AI 를 실제로 굴려 보며 겪은 일을 숫자와 함께 적는 기록.';
-export const AUTHOR = 'AI 해보니';
+export const SITE_DESC = 'AI 입문자를 위한 곳. 처음 시작하는 법과, 먼저 해 보다 틀린 이야기를 적습니다.';
+// '어린이'가 아동용 사이트로 읽히지 않게 첫 화면에 한 줄 더 붙인다
+export const SITE_TAGLINE = 'AI 를 처음 써 보는 **어른**을 위한 곳입니다. 아직 배우는 중이라는 뜻에서 어린이입니다.';
+export const AUTHOR = 'AI 어린이';
 export const LOCALE = 'ko_KR';
 
 // 분류는 글이 이만큼 쌓인 것만 따로 페이지를 만든다.
