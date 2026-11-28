@@ -8,7 +8,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { marked } from 'marked';
-import { SITE_NAME, SITE_URL, SITE_DESC, SITE_TAGLINE, AUTHOR, LOCALE, CATEGORY_MIN, ADSENSE_CLIENT } from './site.config.mjs';
+import { SITE_NAME, SITE_URL, BASE, NOINDEX, SITE_DESC, SITE_TAGLINE, AUTHOR, LOCALE, CATEGORY_MIN, ADSENSE_CLIENT } from './site.config.mjs';
+
+// 사이트가 하위 경로에 올라갈 수 있다(깃허브 페이지의 프로젝트 저장소 등).
+// abs(): 바깥에 알려 주는 전체 주소.  페이지 안의 href 는 아래 shell() 에서 한꺼번에 BASE 를 붙인다.
+const abs = (p) => SITE_URL + BASE + p;
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(ROOT, 'dist');
@@ -69,7 +73,7 @@ const nav = (here) => {
 };
 
 function shell({ url, title, description, body, jsonld, kind = 'website' }) {
-  const canonical = SITE_URL + url;
+  const canonical = abs(url);
   const full = url === '/' ? SITE_NAME : `${title} - ${SITE_NAME}`;
   const ads = ADSENSE_CLIENT
     ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(ADSENSE_CLIENT)}" crossorigin="anonymous"></script>`
@@ -81,7 +85,7 @@ function shell({ url, title, description, body, jsonld, kind = 'website' }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${esc(canonical)}">
+${NOINDEX ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel="canonical" href="${esc(canonical)}">
 <meta property="og:type" content="${kind}">
 <meta property="og:site_name" content="${esc(SITE_NAME)}">
 <meta property="og:locale" content="${LOCALE}">
@@ -110,7 +114,10 @@ ${body}
 </footer>
 </body>
 </html>
-`;
+`
+    // 페이지 안의 모든 내부 주소에 BASE 를 붙인다. 글 본문에 쓴 /posts/... 링크까지 한 번에 걸린다.
+    // https:// 로 시작하는 바깥 주소와 #id 는 / 로 시작하지 않으니 건드리지 않는다.
+    .replace(/\b(href|src)="\//g, `$1="${BASE}/`);
 }
 
 const dateKo = (d) => (d ? String(d).replace(/-/g, '. ') + '.' : '');
@@ -152,7 +159,7 @@ for (const p of posts) {
       dateModified: p.updated || p.date,
       author: { '@type': 'Person', name: AUTHOR },
       publisher: { '@type': 'Organization', name: SITE_NAME },
-      mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/posts/${p.slug}/` },
+      mainEntityOfPage: { '@type': 'WebPage', '@id': abs(`/posts/${p.slug}/`) },
       inLanguage: 'ko',
     },
     body: `<article>
@@ -195,27 +202,33 @@ const urls = [
 ];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE_URL}${u.loc}</loc>${u.mod ? `<lastmod>${u.mod}</lastmod>` : ''}<changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${abs(u.loc)}</loc>${u.mod ? `<lastmod>${u.mod}</lastmod>` : ''}<changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`).join('\n')}
 </urlset>
 `);
 
-write('robots.txt', `User-agent: *
+// NOINDEX 일 때는 robots 로도 막는다. 페이지의 noindex 태그와 둘 다 걸어 둬야 확실하다.
+write('robots.txt', NOINDEX
+  ? `# 도메인을 사기 전까지는 검색에 넣지 않는다 (site.config.mjs 의 NOINDEX)
+User-agent: *
+Disallow: /
+`
+  : `User-agent: *
 Allow: /
 
-Sitemap: ${SITE_URL}/sitemap.xml
+Sitemap: ${abs('/sitemap.xml')}
 `);
 
 const rfc = (d) => new Date(`${d}T09:00:00+09:00`).toUTCString();
 write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>${esc(SITE_NAME)}</title>
-<link>${SITE_URL}/</link>
+<link>${abs('/')}</link>
 <description>${esc(SITE_DESC)}</description>
 <language>ko</language>
 ${posts.slice(0, 20).map((p) => `<item>
   <title>${esc(p.title)}</title>
-  <link>${SITE_URL}/posts/${p.slug}/</link>
-  <guid isPermaLink="true">${SITE_URL}/posts/${p.slug}/</guid>
+  <link>${abs(`/posts/${p.slug}/`)}</link>
+  <guid isPermaLink="true">${abs(`/posts/${p.slug}/`)}</guid>
   <pubDate>${rfc(p.date)}</pubDate>
   <description>${esc(p.description)}</description>
 </item>`).join('\n')}
