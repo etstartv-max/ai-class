@@ -72,7 +72,7 @@ const nav = (here) => {
   return items.map(([href, label]) => `<a href="${href}"${here === href ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('');
 };
 
-function shell({ url, title, description, body, jsonld, kind = 'website' }) {
+function shell({ url, title, description, body, jsonld, image, kind = 'website' }) {
   const canonical = abs(url);
   const full = url === '/' ? SITE_NAME : `${title} - ${SITE_NAME}`;
   const ads = ADSENSE_CLIENT
@@ -92,7 +92,7 @@ ${NOINDEX ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel=
 <meta property="og:title" content="${esc(full)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
-<meta name="twitter:card" content="summary">
+${image ? `<meta property="og:image" content="${esc(SITE_URL + BASE + image)}">\n` : ''}<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
 <link rel="alternate" type="application/rss+xml" title="${esc(SITE_NAME)}" href="/rss.xml">
 <link rel="stylesheet" href="/style.css">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
@@ -121,11 +121,68 @@ ${body}
 }
 
 const dateKo = (d) => (d ? String(d).replace(/-/g, '. ') + '.' : '');
+
+// 읽는 데 걸리는 시간. 한국어는 분당 500자쯤 읽는다고 보고 센다.
+const readMin = (p) => Math.max(1, Math.round(p.body.replace(/\s/g, '').length / 500));
+
+// 글마다 그림 한 장을 만든다.
+// 사진을 구할 데가 없으니 제목에서 뽑은 숫자로 색과 모양을 정해 그린다.
+// 같은 글은 늘 같은 그림이 나오고, 목록에서도 og:image 로도 쓴다.
+function hash(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return Math.abs(h);
+}
+function thumbSvg(p) {
+  const h = hash(p.slug);
+  const hue = h % 360;
+  const hue2 = (hue + 35 + (h >> 8) % 60) % 360;
+  const cx = 300 + ((h >> 3) % 220);
+  const cy = 90 + ((h >> 7) % 140);
+  const rings = 3 + (h >> 11) % 3;
+  const tilt = -20 + ((h >> 13) % 40);
+  const arcs = Array.from({ length: rings }, (_, i) => {
+    const r = 58 + i * 46;
+    const dash = 40 + ((h >> (i * 3 + 2)) % 120);
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,${0.42 - i * 0.07})" stroke-width="${2.5 - i * 0.3}" stroke-dasharray="${dash} ${dash / 2}" stroke-linecap="round"/>`;
+  }).join('');
+  const bars = Array.from({ length: 4 }, (_, i) => {
+    const w = 26 + ((h >> (i * 5 + 1)) % 74);
+    return `<rect x="46" y="${150 + i * 26}" width="${w}" height="9" rx="4.5" fill="rgba(255,255,255,${0.3 - i * 0.05})"/>`;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="${esc(p.title)}">
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="hsl(${hue} 58% 38%)"/>
+    <stop offset="1" stop-color="hsl(${hue2} 62% 22%)"/>
+  </linearGradient>
+</defs>
+<rect width="640" height="400" fill="url(#g)"/>
+<g transform="rotate(${tilt} ${cx} ${cy})">${arcs}</g>
+${bars}
+<rect x="46" y="46" width="${30 + (h % 40)}" height="9" rx="4.5" fill="rgba(255,255,255,.62)"/>
+</svg>`;
+}
+
 const card = (p) => `<li class="card">
-  <a href="/posts/${esc(p.slug)}/"><h2>${esc(p.title)}</h2></a>
-  <p>${esc(p.description)}</p>
-  <p class="meta"><time datetime="${esc(p.date)}">${dateKo(p.date)}</time>${p.category ? ` · ${esc(p.category)}` : ''}</p>
+  <a class="card-link" href="/posts/${esc(p.slug)}/">
+    <div class="card-text">
+      <p class="meta"><span class="pill" data-c="${esc(p.category || '')}">${esc(p.category || '글')}</span><time datetime="${esc(p.date)}">${dateKo(p.date)}</time><span>${readMin(p)}분</span></p>
+      <h2>${esc(p.title)}</h2>
+      <p class="desc">${esc(p.description)}</p>
+    </div>
+    <img class="card-thumb" src="/thumb/${esc(p.slug)}.svg" alt="" width="640" height="400" loading="lazy">
+  </a>
 </li>`;
+
+const feature = (p) => `<a class="feature" href="/posts/${esc(p.slug)}/">
+  <img src="/thumb/${esc(p.slug)}.svg" alt="" width="640" height="400">
+  <div class="feature-text">
+    <p class="meta"><span class="pill" data-c="${esc(p.category || '')}">${esc(p.category || '글')}</span><time datetime="${esc(p.date)}">${dateKo(p.date)}</time><span>${readMin(p)}분</span></p>
+    <h2>${esc(p.title)}</h2>
+    <p class="desc">${esc(p.description)}</p>
+  </div>
+</a>`;
 
 // ── 페이지 만들기 ────────────────────────────────────────────────────────
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -137,9 +194,9 @@ write('index.html', shell({
 <p class="lead">${esc(SITE_DESC)}</p>
 <p class="note">${esc(SITE_TAGLINE).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p>
 </section>
-<h2 class="section">최근 글</h2>
-<ul class="cards">${posts.slice(0, 10).map(card).join('')}</ul>
-${posts.length > 10 ? '<p class="more"><a href="/posts/">글 전체 보기</a></p>' : ''}`,
+${posts.length ? `<h2 class="section">새 글</h2>${feature(posts[0])}` : ''}
+${posts.length > 1 ? `<h2 class="section">그다음</h2><ul class="cards">${posts.slice(1, 10).map(card).join('')}</ul>` : ''}
+${posts.length > 10 ? '<p class="more"><a href="/posts/">글 전체 보기 →</a></p>' : ''}`,
 }));
 
 write('posts/index.html', shell({
@@ -148,8 +205,10 @@ write('posts/index.html', shell({
 }));
 
 for (const p of posts) {
+  write(`thumb/${p.slug}.svg`, thumbSvg(p));
   write(`posts/${p.slug}/index.html`, shell({
     url: `/posts/${p.slug}/`, title: p.title, description: p.description, kind: 'article',
+    image: `/thumb/${p.slug}.svg`,
     jsonld: {
       '@context': 'https://schema.org',
       '@type': 'Article',
@@ -165,7 +224,7 @@ for (const p of posts) {
     body: `<article>
 <header class="head">
   <h1>${esc(p.title)}</h1>
-  <p class="meta"><time datetime="${esc(p.date)}">${dateKo(p.date)}</time>${p.category ? ` · ${esc(p.category)}` : ''}${p.updated ? ` · ${dateKo(p.updated)} 고침` : ''}</p>
+  <p class="meta">${p.category ? `<span class="pill" data-c="${esc(p.category)}">${esc(p.category)}</span>` : ''}<time datetime="${esc(p.date)}">${dateKo(p.date)}</time><span>${readMin(p)}분</span>${p.updated ? `<span>${dateKo(p.updated)} 고침</span>` : ''}</p>
   <p class="lead">${esc(p.description)}</p>
 </header>
 ${marked.parse(p.body)}
