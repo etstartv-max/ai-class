@@ -1,18 +1,17 @@
-// 이름은 'AI 클래스'로 바꿨고(2026-11-29) 도메인은 아직이다. 도메인을 사면 아래 세 줄만 고치면 전부 따라 바뀐다.
+// 이름 'AI 클래스', 도메인 aiclass.ai.kr (2026-11-29 사용자가 가비아에서 등록).
 export const SITE_NAME = 'AI 클래스';
 
 // 주소는 둘로 나눠 둔다.
 //   SITE_URL : 도메인만. 끝에 / 없이.
 //   BASE     : 그 아래 어느 폴더에 올라가는지. 맨 위면 '' , 하위 경로면 '/이름' (끝에 / 없이)
-// 깃허브 페이지의 프로젝트 저장소는 주소가 'https://계정.github.io/저장소/' 라서 BASE 가 필요하다.
-// 도메인을 사면 SITE_URL 을 그 도메인으로, BASE 를 '' 로 바꾸면 된다.
-export const SITE_URL = 'https://etstartv-max.github.io';
-export const BASE = '/ai-class';
+// 11/29: 도메인을 걸어서 맨 위로 왔다. 깃허브 주소(/ai-class)를 쓰던 동안의 BASE 는 ''.
+//   도메인 연결은 public/CNAME 과 깃허브 페이지 설정, 그리고 가비아 DNS 의 A 레코드 4개로 이뤄진다.
+export const SITE_URL = 'https://aiclass.ai.kr';
+export const BASE = '';
 
-// 도메인을 사기 전까지는 검색에 넣지 않는다. 지금 github.io 주소로 색인이 쌓이면
-// 나중에 도메인으로 옮길 때 그 주소들이 전부 바뀌어 버린다 (넘겨 주기는 하지만 깨끗하지 않다).
-// 도메인을 걸면 false 로 바꾸고 사이트맵을 서치 콘솔에 제출한다.
-export const NOINDEX = true;
+// 11/29: 도메인을 걸었으므로 검색에 들어간다(그 전까지는 github.io 주소로 색인이 쌓이지 않게 막아 뒀다).
+// 바꾼 뒤에는 배포된 robots.txt 에 'Disallow: /' 가 없어진 것을 눈으로 확인하고 서치 콘솔에 사이트맵을 낸다.
+export const NOINDEX = false;
 // 첫 문장은 첫 화면 제목 위 꼬리표로, 나머지는 제목 아래 설명으로 나간다. 문장은 '. ' 로 끊는다.
 export const SITE_DESC = 'AI가 처음인 사람을 위한 수업. 무엇을 어떻게 물어야 하는지, 한 교시에 하나씩 따라 하면 됩니다.';
 // 첫 화면 설명 아래에 붙는 한 줄. **굵게** 를 쓸 수 있다.
