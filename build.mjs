@@ -190,7 +190,7 @@ ${body}
 <footer class="foot">
   <div class="wrap foot-in">
     <a class="brand" href="/">${BOARD}<span>${esc(SITE_NAME)}</span></a>
-    <nav aria-label="바닥 메뉴"><a href="/about/">소개</a><a href="/board/">에이전트 현황판</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/rss.xml">RSS</a></nav>
+    <nav aria-label="바닥 메뉴"><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/rss.xml">RSS</a></nav>
     <small>&copy; ${new Date().getFullYear()} ${esc(SITE_NAME)} · 같이 배우는 중입니다.</small>
   </div>
 </footer>
