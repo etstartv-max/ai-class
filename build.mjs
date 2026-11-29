@@ -110,6 +110,26 @@ function around(p) {
     : { prev: list[i + 1], next: list[i - 1], steps };
 }
 
+// 유튜브에 올린 영상 목록(content/videos.json). 없으면 영상 구역을 만들지 않는다.
+//   { "channel": "https://www.youtube.com/@…", "items": [ { "id": "영상 ID", "title": "제목", "date": "2026-11-29", "post": "글 주소(있으면)" } ] }
+const VIDEO_FILE = path.join(ROOT, 'content', 'videos.json');
+const VIDEOS = fs.existsSync(VIDEO_FILE) ? JSON.parse(fs.readFileSync(VIDEO_FILE, 'utf8')) : null;
+const videoFrame = (id, title) => `<div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="${esc(title)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+// 첫 화면의 영상 구역: 최근 것 네 개까지. 짝이 되는 글이 있으면 제목이 그 글로 간다.
+function videoSection() {
+  if (!VIDEOS || !VIDEOS.items || !VIDEOS.items.length) return '';
+  const items = [...VIDEOS.items].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 4);
+  return `<section class="wrap sec" id="videos">
+  <div class="sec-head"><h2>영상으로 보기</h2><p>짧은 영상으로 먼저 보고, 자세한 것은 글로 읽으세요.</p>${VIDEOS.channel ? `<a class="more" href="${esc(VIDEOS.channel)}" rel="noopener">유튜브에서 더 보기 <span aria-hidden="true">→</span></a>` : ''}</div>
+  <ul class="videos">${items.map((v) => {
+    const post = posts.find((p) => p.slug === v.post);
+    return `<li>${videoFrame(v.id, v.title)}${post
+      ? `<a class="vtitle" href="/posts/${esc(post.slug)}/">${esc(v.title)}<span>글로 읽기 →</span></a>`
+      : `<p class="vtitle">${esc(v.title)}</p>`}</li>`;
+  }).join('')}</ul>
+</section>`;
+}
+
 // ── 틀 ───────────────────────────────────────────────────────────────────
 // 칠판 그림. 머리·바닥·소개 띠·404 에 같이 쓴다. 색은 style.css 의 변수.
 const BOARD = `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="26" height="19.5" rx="3.6" fill="var(--board)"/><path d="M11.4 19.4 16 9.2l4.6 10.2M13.2 16h5.6" fill="none" stroke="var(--chalk)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.6 27h26.8" fill="none" stroke="var(--warm)" stroke-width="3" stroke-linecap="round"/><rect x="20.4" y="23.6" width="5.6" height="2.4" rx="1.1" fill="var(--chalk-y)"/></svg>`;
@@ -421,6 +441,7 @@ write('index.html', shell({
   </div>
   <div class="hero-art">${HERO_ART}</div>
 </section>
+${videoSection()}
 ${Object.keys(CAT_INFO).map(homeSection).join('\n')}
 ${posts.filter((p) => !CAT_INFO[p.category]).length ? `<section class="wrap sec"><div class="sec-head"><h2>그 밖의 글</h2></div><ul class="cards">${posts.filter((p) => !CAT_INFO[p.category]).slice(0, 6).map(card).join('')}</ul></section>` : ''}
 <section class="wrap sec">
@@ -464,6 +485,7 @@ for (const p of posts) {
   <h1>${esc(p.title)}</h1>
   <p class="doc-lead">${esc(p.description)}</p>
 </header>
+${p.video ? `<div class="doc-video">${videoFrame(p.video, p.title)}<p>이 글을 짧은 영상으로 보기</p></div>` : ''}
 ${tocHtml}
 <div class="prose">
 ${html}

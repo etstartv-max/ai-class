@@ -120,6 +120,16 @@ a.chip:hover{filter:brightness(.95)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (prefers-color-scheme:dark){.card-thumb{filter:brightness(.88) saturate(.92)}}
 
+/* 영상 */
+.videos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.vframe{position:relative;aspect-ratio:9/16;border-radius:var(--r);overflow:hidden;background:#0F1512;border:1px solid var(--line);box-shadow:var(--shadow)}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vtitle{display:block;margin:12px 2px 0;font-size:15.5px;font-weight:750;line-height:1.45;letter-spacing:-.02em;text-decoration:none}
+.vtitle span{display:block;margin-top:3px;font-size:13.5px;font-weight:700;color:var(--green)}
+a.vtitle:hover{color:var(--green)}
+.doc-video{max-width:290px;margin:0 auto 34px}
+.doc-video p{margin:10px 0 0;text-align:center;color:var(--ink3);font-size:14px;font-weight:600}
+
 /* 소개로 가는 띠 */
 .about-band{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:24px 28px;border-radius:var(--r);background:var(--green-soft);color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
 .about-band:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
@@ -228,7 +238,7 @@ a.chip:hover{filter:brightness(.95)}
   .hero{grid-template-columns:minmax(0,1fr);padding-top:44px;padding-bottom:28px;gap:8px}
   .hero-art{order:-1;justify-self:start;width:158px;margin-bottom:10px}
 }
-@media (max-width:920px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:920px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.videos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){
   body{font-size:16.5px}
   .wrap{padding:0 18px}
@@ -240,6 +250,8 @@ a.chip:hover{filter:brightness(.95)}
   .nav::-webkit-scrollbar{display:none}
   .nav a{padding:7px 10px}
   .cards{grid-template-columns:minmax(0,1fr);gap:14px}
+  .videos{display:flex;overflow-x:auto;gap:12px;margin:0 -18px;padding:0 18px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .videos>li{flex:0 0 62%;scroll-snap-align:start}
   .card{flex-direction:row-reverse;align-items:flex-start}
   .card-thumb{width:84px;height:84px;flex:none;aspect-ratio:auto;margin:18px 18px 0 0;border:1px solid var(--line);border-radius:14px;object-position:74% 50%}
   .card-text{padding:16px 14px 18px 18px;gap:7px;min-width:0}
