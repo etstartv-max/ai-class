@@ -40,9 +40,23 @@ function slugify(s) {
   return String(s).trim().toLowerCase().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}-]/gu, '');
 }
 
+// 분류마다 화면에 쓰는 말과 꼴. 글 머리말의 category 는 여기 적힌 이름 그대로 쓴다.
+//   steps: true → 차례로 듣는 수업. 1교시, 2교시로 번호를 붙여 위에서부터 읽게 보여 준다.
+//                 교시 번호는 머리말의 order 다 (order: 1 이 1교시).
+//   heading     → 첫 화면과 분류 페이지의 큰 제목
+//   slug        → 분류 페이지 주소 (/category/<slug>/). 주소에 한글을 넣지 않으려고 따로 적는다.
+//   tone        → 색 묶음 (style.css 의 [data-tone] 과 thumbSvg 의 색)
+const CAT_INFO = {
+  '수업': { steps: true, tone: 'green', slug: 'lessons', heading: '수업 시간표', blurb: '한 교시에 하나씩만 배웁니다. 1교시부터 차례로 읽으면 됩니다.' },
+  '오답 노트': { steps: false, tone: 'warm', slug: 'mistakes', heading: '오답 노트', blurb: '먼저 해 보다 틀린 이야기입니다. 같은 데서 틀리지 않게 적어 둡니다.' },
+};
+// 이름을 바꾸기 전(AI 어린이 때)의 분류 이름. 머리말을 아직 안 고친 글도 새 분류로 들어간다.
+const CAT_OLD = { '처음 시작하기': '수업', '해보니': '오답 노트' };
+
 // 오늘 날짜는 한국 시각으로 센다. UTC 로 세면 한국 자정~오전 9시에 '오늘' 글이 내일 글로 취급돼 빠진다.
 const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 const posts = readDir('posts')
+  .map((p) => ({ ...p, category: CAT_OLD[p.category] || p.category }))
   .filter((p) => p.draft !== true)
   .filter((p) => !p.date || String(p.date) <= today)   // 날짜가 앞선 글은 그날까지 안 나온다
   .sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -65,20 +79,14 @@ const byCat = new Map();
 for (const p of posts) if (p.category) byCat.set(p.category, [...(byCat.get(p.category) || []), p]);
 const cats = [...byCat.entries()]
   .filter(([, list]) => list.length >= CATEGORY_MIN)
-  .map(([name, list]) => ({ name, list, slug: slugify(name) }));
+  .map(([name, list]) => ({ name, list, slug: CAT_INFO[name]?.slug || slugify(name) }));
 
-// 분류마다 화면에 쓰는 말과 꼴.
-//   steps: true  → 차례로 읽는 글. 번호를 붙여 위에서부터 읽게 보여 준다.
-//   tone        → 색 묶음 (style.css 의 [data-c] 와 thumbSvg 의 색)
-const CAT_INFO = {
-  '처음 시작하기': { steps: true, tone: 'green', blurb: '아무것도 몰라도 됩니다. 1번부터 차례로 읽으면 됩니다.' },
-  '해보니': { steps: false, tone: 'warm', blurb: '먼저 해 보다 틀린 이야기입니다. 같은 데서 넘어지지 않게 적어 둡니다.' },
-};
 const info = (name) => CAT_INFO[name] || { steps: false, tone: 'warm', blurb: '' };
+const heading = (name) => info(name).heading || name;
 const catPage = (name) => cats.find((c) => c.name === name);          // 분류 페이지가 있을 때만 값이 있다
 const catHref = (name) => (catPage(name) ? `/category/${catPage(name).slug}/` : null);
 
-// 차례로 읽는 분류는 읽는 순서를 정한다. 머리말에 order: 1 처럼 적으면 그 순서,
+// 수업은 듣는 순서를 정한다. 머리말에 order: 1 처럼 적으면 그 교시,
 // 안 적으면 먼저 쓴 글이 앞이다(같은 날이면 파일 이름 순).
 const inOrder = (list) => [...list].sort((a, b) =>
   (Number(a.order) || 999) - (Number(b.order) || 999)
@@ -88,7 +96,7 @@ const listOf = (name) => {
   const list = byCat.get(name) || [];
   return info(name).steps ? inOrder(list) : list;
 };
-// 글의 이웃: 차례 분류는 앞·뒤 단계, 그 밖은 같은 분류의 앞·뒤 글(없으면 전체에서)
+// 글의 이웃: 수업은 앞·뒤 교시, 그 밖은 같은 분류의 앞·뒤 글(없으면 전체에서)
 function around(p) {
   const list = p.category ? listOf(p.category) : posts;
   const i = list.indexOf(p);
@@ -100,8 +108,8 @@ function around(p) {
 }
 
 // ── 틀 ───────────────────────────────────────────────────────────────────
-// 새싹 그림. 머리·바닥·첫 화면·404 에 같이 쓴다. 색은 style.css 의 변수.
-const SPROUT = `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 29V15.5" fill="none" stroke="var(--green)" stroke-width="2.8" stroke-linecap="round"/><path d="M15.6 18.2C14.9 11.6 10 7.6 3.4 8.4c-.2 6.6 4.6 10.9 12.2 9.8Z" fill="var(--leaf)"/><path d="M16.4 14.6c-.4-6 3.6-10.2 10.8-10 .6 6.2-3.6 10.6-10.8 10Z" fill="var(--green)"/></svg>`;
+// 칠판 그림. 머리·바닥·소개 띠·404 에 같이 쓴다. 색은 style.css 의 변수.
+const BOARD = `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="26" height="19.5" rx="3.6" fill="var(--board)"/><path d="M11.4 19.4 16 9.2l4.6 10.2M13.2 16h5.6" fill="none" stroke="var(--chalk)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.6 27h26.8" fill="none" stroke="var(--warm)" stroke-width="3" stroke-linecap="round"/><rect x="20.4" y="23.6" width="5.6" height="2.4" rx="1.1" fill="var(--chalk-y)"/></svg>`;
 
 const nav = (here) => {
   const items = [
@@ -149,7 +157,7 @@ ${ads}
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="/">${SPROUT}<span>${esc(SITE_NAME)}</span></a>
+    <a class="brand" href="/">${BOARD}<span>${esc(SITE_NAME)}</span></a>
     <nav class="nav" aria-label="주 메뉴">${nav(url)}</nav>
   </div>
 </header>
@@ -158,9 +166,9 @@ ${body}
 </main>
 <footer class="foot">
   <div class="wrap foot-in">
-    <a class="brand" href="/">${SPROUT}<span>${esc(SITE_NAME)}</span></a>
+    <a class="brand" href="/">${BOARD}<span>${esc(SITE_NAME)}</span></a>
     <nav aria-label="바닥 메뉴"><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/rss.xml">RSS</a></nav>
-    <small>&copy; ${new Date().getFullYear()} ${esc(SITE_NAME)} · 아직 배우는 중입니다.</small>
+    <small>&copy; ${new Date().getFullYear()} ${esc(SITE_NAME)} · 같이 배우는 중입니다.</small>
   </div>
 </footer>
 </body>
@@ -186,8 +194,8 @@ function hash(s) {
   return Math.abs(h);
 }
 const TONE = {
-  green: { bg: '#E2F1E6', soft: '#C9E7D2', a: '#55C07D', b: '#17784A', pop: '#FFE27A', paper: '#FFFFFF' },
-  warm: { bg: '#FBEBDD', soft: '#F6D6BF', a: '#F0A070', b: '#B4532A', pop: '#FFE27A', paper: '#FFFFFF' },
+  green: { bg: '#E2F1E6', soft: '#C9E7D2', a: '#55C07D', b: '#17784A', pop: '#FFE27A', paper: '#FFFFFF', wood: '#D9713F' },
+  warm: { bg: '#FBEBDD', soft: '#F6D6BF', a: '#F0A070', b: '#B4532A', pop: '#FFE27A', paper: '#FFFFFF', wood: '#B4532A' },
 };
 function thumbSvg(p) {
   const h = hash(p.slug);
@@ -199,10 +207,25 @@ function thumbSvg(p) {
   const mix = (h ^ (h >>> 7) ^ (h >>> 15)) >>> 0;
 
   const motifs = [
-    // 0 새싹
-    () => `<path d="M${cx} ${cy + 120}C${cx - 2} ${cy + 60} ${cx} ${cy + 20} ${cx} ${cy - 16}" fill="none" stroke="${t.b}" stroke-width="15" stroke-linecap="round"/>
-<path d="M${cx - 2} ${cy + 22}C${cx - 12} ${cy - 62} ${cx - 84} ${cy - 96} ${cx - 160} ${cy - 76}c4 74 70 122 158 98Z" fill="${t.a}"/>
-<path d="M${cx + 2} ${cy - 20}c-6-80 54-132 146-124 6 80-54 136-146 124Z" fill="${t.b}"/>`,
+    // 0 수업은 칠판, 그 밖은 틀린 줄을 고쳐 적은 공책
+    () => (info(p.category).steps
+      ? `<rect x="${cx - 158}" y="${cy - 116}" width="316" height="212" rx="22" fill="${t.b}"/>
+<path d="M${cx - 112} ${cy - 62}h128" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
+<path d="M${cx - 112} ${cy - 14}h${150 + (h % 50)}" fill="none" stroke="${t.a}" stroke-width="15" stroke-linecap="round"/>
+<path d="M${cx - 112} ${cy + 34}h${84 + ((h >> 3) % 40)}" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".8"/>
+<rect x="${cx - 176}" y="${cy + 96}" width="352" height="22" rx="11" fill="${t.wood}"/>
+<rect x="${cx + 72}" y="${cy + 80}" width="48" height="16" rx="7" fill="${t.pop}"/>
+<rect x="${cx + 12}" y="${cy + 80}" width="40" height="16" rx="7" fill="#fff"/>`
+      : `<rect x="${cx - 124}" y="${cy - 132}" width="236" height="264" rx="24" fill="${t.paper}"/>
+${[0, 1, 2, 3, 4].map((i) => `<circle cx="${cx - 98}" cy="${cy - 92 + i * 46}" r="8" fill="${t.soft}"/>`).join('')}
+<rect x="${cx - 64}" y="${cy - 100}" width="120" height="15" rx="7.5" fill="${t.soft}"/>
+<path d="M${cx - 62} ${cy - 50}l28 28m0-28l-28 28" fill="none" stroke="${t.b}" stroke-width="11" stroke-linecap="round"/>
+<rect x="${cx - 14}" y="${cy - 44}" width="104" height="15" rx="7.5" fill="${t.soft}"/>
+<path d="M${cx - 22} ${cy - 36}h120" fill="none" stroke="${t.b}" stroke-width="5" stroke-linecap="round"/>
+<circle cx="${cx - 48}" cy="${cy + 40}" r="25" fill="${t.pop}"/>
+<path d="M${cx - 60} ${cy + 40}l9 9 16-18" fill="none" stroke="${t.b}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="${cx - 10}" y="${cy + 32}" width="96" height="15" rx="7.5" fill="${t.a}"/>
+<rect x="${cx - 64}" y="${cy + 86}" width="140" height="15" rx="7.5" fill="${t.soft}"/>`),
     // 1 하나씩 확인하는 목록
     () => [0, 1, 2].map((i) => {
       const y = cy - 74 + i * 74;
@@ -253,7 +276,7 @@ ${done ? `<path d="M${cx - 115} ${y}l8 8 15-17" fill="none" stroke="#fff" stroke
 
   const dots = Array.from({ length: 12 }, (_, i) => `<circle cx="${52 + (i % 4) * 22}" cy="${52 + Math.floor(i / 4) * 22}" r="4" fill="${t.b}" opacity=".28"/>`).join('');
   const corner = n.steps
-    ? `<text x="46" y="352" font-family="Pretendard,'Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif" font-size="150" font-weight="800" letter-spacing="-6" fill="${t.b}">${n.no}</text>`
+    ? `<text x="46" y="352" font-family="Pretendard,'Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif" font-size="150" font-weight="800" letter-spacing="-6" fill="${t.b}">${n.no}<tspan font-size="46" letter-spacing="-1" dx="10">교시</tspan></text>`
     : [0, 1, 2].map((i) => `<rect x="48" y="${286 + i * 26}" width="${[150, 110, 64][(i + h) % 3]}" height="12" rx="6" fill="${t.b}" opacity="${0.75 - i * 0.2}"/>`).join('');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="${esc(p.title)}">
@@ -269,13 +292,14 @@ ${corner}
 const chip = (name, link = true) => {
   if (!name) return '';
   const href = link ? catHref(name) : null;
+  const tone = info(name).tone;
   return href
-    ? `<a class="chip" data-c="${esc(name)}" href="${href}">${esc(name)}</a>`
-    : `<span class="chip" data-c="${esc(name)}">${esc(name)}</span>`;
+    ? `<a class="chip" data-tone="${tone}" href="${href}">${esc(name)}</a>`
+    : `<span class="chip" data-tone="${tone}">${esc(name)}</span>`;
 };
 const metaLine = (p) => `<span class="when"><time datetime="${esc(p.date)}">${dateKo(p.date)}</time><i class="dot"></i><span>읽는 데 ${readMin(p)}분</span></span>`;
 
-// 그림이 위에 붙는 카드 (해보니, 전체 글)
+// 그림이 위에 붙는 카드 (오답 노트, 전체 글)
 const card = (p) => `<li>
   <a class="card" href="/posts/${esc(p.slug)}/">
     <img class="card-thumb" src="/thumb/${esc(p.slug)}.svg" alt="" width="640" height="400" loading="lazy">
@@ -287,12 +311,12 @@ const card = (p) => `<li>
   </a>
 </li>`;
 
-// 번호가 붙는 줄 (처음 시작하기)
+// 교시 번호가 붙는 줄 (수업)
 const step = (p, i) => `<li>
   <a class="step" href="/posts/${esc(p.slug)}/">
-    <span class="num" aria-hidden="true">${i + 1}</span>
+    <span class="num" aria-hidden="true"><b>${i + 1}</b><small>교시</small></span>
     <div class="step-body">
-      <h3><span class="sr">${i + 1}번. </span>${esc(p.title)}</h3>
+      <h3><span class="sr">${i + 1}교시. </span>${esc(p.title)}</h3>
       <p>${esc(p.description)}</p>
       <span class="go">읽는 데 ${readMin(p)}분 <span class="ar" aria-hidden="true">→</span></span>
     </div>
@@ -312,28 +336,38 @@ function homeSection(name) {
   const max = i.steps ? HOME_MAX.steps : HOME_MAX.cards;
   const href = catHref(name);
   const more = all.length > max || href
-    ? `<a class="more" href="${href || '/posts/'}">${all.length}편 전체 보기 <span aria-hidden="true">→</span></a>` : '';
-  return `<section class="wrap sec" id="${i.tone}" data-c="${esc(name)}">
-  <div class="sec-head"><h2>${esc(name)}</h2><p>${esc(i.blurb)}</p>${more}</div>
+    ? `<a class="more" href="${href || '/posts/'}">${all.length}${i.steps ? '교시' : '편'} 전체 보기 <span aria-hidden="true">→</span></a>` : '';
+  return `<section class="wrap sec" id="${i.tone}" data-tone="${i.tone}">
+  <div class="sec-head"><h2>${esc(heading(name))}</h2><p>${esc(i.blurb)}</p>${more}</div>
   ${listing(name, all.slice(0, max))}
 </section>`;
 }
 
-// 첫 화면 그림: 화분에서 올라온 새싹. 물음표가 느낌표가 되는 사이.
-const HERO_ART = `<svg viewBox="0 0 360 330" role="img" aria-label="화분에서 자라는 새싹">
-<circle cx="186" cy="176" r="138" fill="var(--green-soft)"/>
-<path d="M186 214C186 172 183 140 186 104" fill="none" stroke="var(--green)" stroke-width="10" stroke-linecap="round"/>
-<path d="M184 150C172 100 126 78 80 92c2 50 46 82 104 58Z" fill="var(--leaf)"/>
-<path d="M188 118c-2-52 40-86 96-78 4 52-36 90-96 78Z" fill="var(--green)"/>
-<path d="M110 222h152l-15 80a16 16 0 0 1-16 13h-90a16 16 0 0 1-16-13Z" fill="var(--warm)"/>
-<rect x="98" y="204" width="176" height="30" rx="15" fill="var(--warm-deep)"/>
-<path d="M30 60h52a18 18 0 0 1 18 18v26a18 18 0 0 1-18 18H66l-16 16v-16H30a18 18 0 0 1-18-18V78a18 18 0 0 1 18-18Z" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
-<text x="56" y="104" text-anchor="middle" font-size="34" font-weight="800" fill="var(--ink3)">?</text>
-<path d="M286 150h44a18 18 0 0 1 18 18v28a18 18 0 0 1-18 18h-8v16l-18-16h-18a18 18 0 0 1-18-18v-28a18 18 0 0 1 18-18Z" fill="var(--marker)"/>
-<text x="308" y="196" text-anchor="middle" font-size="34" font-weight="800" fill="var(--on-marker)">!</text>
-<path d="M300 66l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="var(--marker)"/>
-<path d="M52 196l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5Z" fill="var(--leaf)"/>
+// 첫 화면 그림: 교실 칠판과 공책. 칠판에는 물음표가 느낌표로 바뀌는 한 줄.
+const HERO_ART = `<svg viewBox="0 0 360 318" role="img" aria-label="칠판과 공책">
+<circle cx="182" cy="150" r="142" fill="var(--green-soft)"/>
+<rect x="22" y="34" width="316" height="204" rx="20" fill="var(--warm)"/>
+<rect x="34" y="46" width="292" height="180" rx="11" fill="var(--board)"/>
+<text x="54" y="80" font-size="19" font-weight="800" fill="var(--chalk)" opacity=".85">1교시</text>
+<path d="M54 90h46" fill="none" stroke="var(--chalk)" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+<text x="112" y="174" text-anchor="middle" font-size="86" font-weight="800" fill="var(--chalk)">?</text>
+<path d="M150 146h50m-17-15 17 15-17 15" fill="none" stroke="var(--chalk)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+<text x="246" y="174" text-anchor="middle" font-size="86" font-weight="800" fill="var(--chalk-y)">!</text>
+<path d="M214 196c12-8 22 6 34-1s20-8 30-2" fill="none" stroke="var(--chalk-y)" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+<rect x="12" y="232" width="336" height="16" rx="8" fill="var(--warm-deep)"/>
+<rect x="52" y="221" width="30" height="11" rx="4" fill="var(--chalk)"/>
+<rect x="90" y="221" width="20" height="11" rx="4" fill="var(--chalk-y)"/>
+<g transform="rotate(-7 262 268)">
+<rect x="204" y="226" width="118" height="88" rx="11" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
+<path d="M222 250h60M222 268h82M222 286h44" fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>
+<path d="M280 281l8 8 15-18" fill="none" stroke="var(--warm)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M300 22l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="var(--marker)"/>
+<path d="M30 268l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5Z" fill="var(--leaf)"/>
 </svg>`;
+
+// 글 끝 정리 단락의 제목. 뒤의 것은 이름을 바꾸기 전에 쓰던 제목이다.
+const LEARNED = ['오늘 배운 것', '처음 하는 사람이 여기서 챙길 것'];
 
 // 글 본문 다듬기: 중간 제목에 번호표를 붙여 차례를 만들고, 표는 옆으로 밀 수 있게 감싼다.
 function prose(md) {
@@ -344,7 +378,10 @@ function prose(md) {
       return `<h2 id="s${toc.length}">${inner}</h2>`;
     })
     .replace(/<table>/g, '<div class="tbl"><table>')
-    .replace(/<\/table>/g, '</table></div>');
+    .replace(/<\/table>/g, '</table></div>')
+    // 글 끝의 '오늘 배운 것' 은 다음 중간 제목(없으면 글 끝)까지 묶어 상자로 보여 준다
+    .replace(new RegExp(`<h2 id="(s\\d+)">(${LEARNED.join('|')})</h2>([\\s\\S]*?)(?=<h2 |$)`),
+      (_, id, t, rest) => `<section class="learned"><h2 id="${id}">${t}</h2>${rest}</section>`);
   // 중간 제목이 이미 '1. …' 처럼 번호로 시작하면 차례에 번호를 또 붙이지 않는다
   const own = toc.filter((t) => /^\d+[.)]\s/.test(t)).length >= toc.length / 2;
   const tocHtml = toc.length >= 3
@@ -358,17 +395,23 @@ fs.rmSync(OUT, { recursive: true, force: true });
 
 const firstStep = Object.keys(CAT_INFO).filter((n) => info(n).steps).map((n) => listOf(n)[0]).find(Boolean);
 const [nameHead, ...nameTail] = SITE_NAME.split(' ');
+// SITE_DESC 의 첫 문장은 제목 위 꼬리표로, 나머지는 제목 아래 설명으로 쓴다
+const descCut = SITE_DESC.indexOf('. ');
+const descHead = descCut > 0 ? SITE_DESC.slice(0, descCut) : '';
+const descRest = descCut > 0 ? SITE_DESC.slice(descCut + 2) : SITE_DESC;
+// 수업을 다 들은 사람을 보낼 곳: 수업이 아닌 첫 분류
+const afterClass = Object.keys(CAT_INFO).find((n) => !info(n).steps && byCat.has(n));
 
 write('index.html', shell({
   url: '/', title: SITE_NAME, description: SITE_DESC,
   body: `<section class="wrap hero">
   <div class="hero-text">
-    <p class="eyebrow"><i></i>AI 입문자를 위한 곳</p>
+    ${descHead ? `<p class="eyebrow"><i></i>${esc(descHead)}</p>` : ''}
     <h1>${nameTail.length ? `${esc(nameHead)} <span class="mk">${esc(nameTail.join(' '))}</span>` : `<span class="mk">${esc(SITE_NAME)}</span>`}</h1>
-    <p class="lead">${esc(SITE_DESC.replace(/^AI 입문자를 위한 곳\.\s*/, ''))}</p>
+    <p class="lead">${esc(descRest)}</p>
     <p class="hero-note">${esc(SITE_TAGLINE).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p>
     <div class="cta">
-      ${firstStep ? `<a class="btn primary" href="/posts/${esc(firstStep.slug)}/">처음부터 읽기 <span class="ar" aria-hidden="true">→</span></a>` : ''}
+      ${firstStep ? `<a class="btn primary" href="/posts/${esc(firstStep.slug)}/">1교시부터 듣기 <span class="ar" aria-hidden="true">→</span></a>` : ''}
       ${posts.length ? '<a class="btn" href="/posts/">전체 글 보기</a>' : ''}
     </div>
   </div>
@@ -378,8 +421,8 @@ ${Object.keys(CAT_INFO).map(homeSection).join('\n')}
 ${posts.filter((p) => !CAT_INFO[p.category]).length ? `<section class="wrap sec"><div class="sec-head"><h2>그 밖의 글</h2></div><ul class="cards">${posts.filter((p) => !CAT_INFO[p.category]).slice(0, 6).map(card).join('')}</ul></section>` : ''}
 <section class="wrap sec">
   <a class="about-band" href="/about/">
-    ${SPROUT}
-    <span><strong>누가, 왜 적나요</strong>잘 아는 사람이 가르치는 곳이 아닙니다. 먼저 해 본 사람이 틀린 것까지 그대로 적는 곳입니다.</span>
+    ${BOARD}
+    <span><strong>누가 수업을 하나요</strong>선생님이 가르치는 곳이 아닙니다. 먼저 해 본 사람이 틀린 것까지 그대로 적어 두는 교실입니다.</span>
     <span class="ar" aria-hidden="true">→</span>
   </a>
 </section>`,
@@ -411,9 +454,9 @@ for (const p of posts) {
       mainEntityOfPage: { '@type': 'WebPage', '@id': abs(`/posts/${p.slug}/`) },
       inLanguage: 'ko',
     },
-    body: `<article class="doc" data-c="${esc(p.category || '')}">
+    body: `<article class="doc" data-tone="${info(p.category).tone}">
 <header class="doc-head">
-  <p class="meta">${chip(p.category)}${n.steps ? `<span class="chip plain">${n.no}번째 글 · 전체 ${n.total}편</span>` : ''}${metaLine(p)}${p.updated ? `<span class="when">${dateKo(p.updated)} 고침</span>` : ''}</p>
+  <p class="meta">${chip(p.category)}${n.steps ? `<span class="chip plain">${n.no}교시 · 전체 ${n.total}교시</span>` : ''}${metaLine(p)}${p.updated ? `<span class="when">${dateKo(p.updated)} 고침</span>` : ''}</p>
   <h1>${esc(p.title)}</h1>
   <p class="doc-lead">${esc(p.description)}</p>
 </header>
@@ -422,22 +465,29 @@ ${tocHtml}
 ${html}
 </div>
 </article>
-<aside class="doc-end" data-c="${esc(p.category || '')}">
-  ${n.prev || n.next ? `<nav class="pager" aria-label="앞뒤 글">
-    ${n.prev ? `<a class="prev" href="/posts/${esc(n.prev.slug)}/"><span class="lab">← ${n.steps ? `${n.no - 1}번 · 앞 글` : '이전 글'}</span><span class="ttl">${esc(n.prev.title)}</span></a>` : ''}
-    ${n.next ? `<a class="next" href="/posts/${esc(n.next.slug)}/"><span class="lab">${n.steps ? `${n.no + 1}번 · 다음 글` : '다음 글'} →</span><span class="ttl">${esc(n.next.title)}</span></a>` : ''}
+<aside class="doc-end" data-tone="${info(p.category).tone}">
+  ${n.prev || n.next || (n.steps && afterClass) ? `<nav class="pager" aria-label="앞뒤 글">
+    ${n.prev ? `<a class="prev" href="/posts/${esc(n.prev.slug)}/"><span class="lab">← ${n.steps ? `${n.no - 1}교시` : '이전 글'}</span><span class="ttl">${esc(n.prev.title)}</span></a>` : ''}
+    ${n.next ? `<a class="next" href="/posts/${esc(n.next.slug)}/"><span class="lab">${n.steps ? `다음 교시 · ${n.no + 1}교시` : '다음 글'} →</span><span class="ttl">${esc(n.next.title)}</span></a>`
+    : n.steps && afterClass ? `<a class="next" href="${catHref(afterClass) || `/#${info(afterClass).tone}`}"><span class="lab">수업은 여기까지입니다 →</span><span class="ttl">${esc(heading(afterClass))} 보러 가기</span></a>` : ''}
   </nav>` : ''}
-  <a class="back" href="${back || '/posts/'}"><span aria-hidden="true">←</span> ${back ? `${esc(p.category)} 전체 보기` : '전체 글 보기'}</a>
+  ${n.steps ? `<nav class="plan" aria-label="${esc(heading(p.category))}">
+    <p>${esc(heading(p.category))}</p>
+    <ol>${listOf(p.category).map((q, i) => `<li><a href="/posts/${esc(q.slug)}/"${q === p ? ' aria-current="page"' : ''}><span class="pd">${i + 1}교시</span><span>${esc(q.title)}</span></a></li>`).join('')}</ol>
+  </nav>` : `<a class="back" href="${back || '/posts/'}"><span aria-hidden="true">←</span> ${back ? `${esc(heading(p.category))} 전체 보기` : '전체 글 보기'}</a>`}
 </aside>`,
   }));
 }
 
 for (const c of cats) {
   const list = listOf(c.name);
+  const i = info(c.name);
+  const count = i.steps ? `${list.length}교시` : `글 ${list.length}편`;
   write(`category/${c.slug}/index.html`, shell({
-    url: `/category/${c.slug}/`, title: c.name, description: `${c.name} 분류에 쌓인 글 ${list.length}편.`,
-    body: `<section class="wrap list-head" data-c="${esc(c.name)}">${chip(`글 ${list.length}편`, false)}<h1>${esc(c.name)}</h1>${info(c.name).blurb ? `<p>${esc(info(c.name).blurb)}</p>` : ''}</section>
-<section class="wrap sec" data-c="${esc(c.name)}">${listing(c.name, list)}</section>`,
+    url: `/category/${c.slug}/`, title: heading(c.name),
+    description: i.steps ? `${SITE_NAME} ${heading(c.name)}. 1교시부터 ${list.length}교시까지 차례로 읽습니다.` : `${heading(c.name)}에 쌓인 글 ${list.length}편. ${i.blurb}`,
+    body: `<section class="wrap list-head" data-tone="${i.tone}"><span class="chip" data-tone="${i.tone}">${count}</span><h1>${esc(heading(c.name))}</h1>${i.blurb ? `<p>${esc(i.blurb)}</p>` : ''}</section>
+<section class="wrap sec" data-tone="${i.tone}">${listing(c.name, list)}</section>`,
   }));
 }
 
@@ -452,7 +502,7 @@ for (const p of pages) {
 write('404.html', shell({
   url: '/404.html', title: '페이지를 찾지 못했습니다', description: '주소가 바뀌었거나 없는 페이지입니다.',
   body: `<section class="wrap lost">
-  ${SPROUT}
+  ${BOARD}
   <h1>페이지를 찾지 못했습니다</h1>
   <p>주소가 바뀌었거나 없는 페이지입니다.</p>
   <div class="cta"><a class="btn primary" href="/">첫 화면으로</a><a class="btn" href="/posts/">전체 글 보기</a></div>
