@@ -14,9 +14,9 @@ export const BASE = '/ai-eorini';
 // 도메인을 걸면 false 로 바꾸고 사이트맵을 서치 콘솔에 제출한다.
 export const NOINDEX = true;
 // 첫 문장은 첫 화면 제목 위 꼬리표로, 나머지는 제목 아래 설명으로 나간다. 문장은 '. ' 로 끊는다.
-export const SITE_DESC = 'AI 입문자를 위한 수업. 1교시부터 차례로 읽고, 오답 노트에서 먼저 틀린 이야기를 봅니다.';
+export const SITE_DESC = 'AI가 처음인 사람을 위한 수업. 무엇을 어떻게 물어야 하는지, 한 교시에 하나씩 따라 하면 됩니다.';
 // 첫 화면 설명 아래에 붙는 한 줄. **굵게** 를 쓸 수 있다.
-export const SITE_TAGLINE = '아무것도 몰라도 됩니다. **한 교시에 하나씩**, 읽는 데 몇 분이면 됩니다.';
+export const SITE_TAGLINE = 'AI 채팅을 한 번도 안 켜 봤어도 됩니다. **오늘 바로 써먹을 것 하나**만 가져가세요.';
 export const AUTHOR = 'AI 클래스';
 export const LOCALE = 'ko_KR';
 

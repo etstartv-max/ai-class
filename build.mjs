@@ -47,11 +47,14 @@ function slugify(s) {
 //   slug        → 분류 페이지 주소 (/category/<slug>/). 주소에 한글을 넣지 않으려고 따로 적는다.
 //   tone        → 색 묶음 (style.css 의 [data-tone] 과 thumbSvg 의 색)
 const CAT_INFO = {
-  '수업': { steps: true, tone: 'green', slug: 'lessons', heading: '수업 시간표', blurb: '한 교시에 하나씩만 배웁니다. 1교시부터 차례로 읽으면 됩니다.' },
+  '수업': { steps: true, tone: 'green', slug: 'lessons', heading: '수업 시간표', blurb: 'AI가 처음이어도 됩니다. 한 교시에 하나씩, 1교시부터 따라 하면 됩니다.' },
   '오답 노트': { steps: false, tone: 'warm', slug: 'mistakes', heading: '오답 노트', blurb: '먼저 해 보다 틀린 이야기입니다. 같은 데서 틀리지 않게 적어 둡니다.' },
+  // AI 에게 일을 통째로 맡기는 이야기(에이전트). 처음 쓰는 사람의 글이 아니라서 수업과 따로 둔다.
+  '한 걸음 더': { steps: false, tone: 'plain', slug: 'next', heading: '한 걸음 더', blurb: 'AI에게 일을 통째로 맡겨 보고 싶어졌을 때 읽는 글입니다.' },
 };
 // 이름을 바꾸기 전(AI 어린이 때)의 분류 이름. 머리말을 아직 안 고친 글도 새 분류로 들어간다.
-const CAT_OLD = { '처음 시작하기': '수업', '해보니': '오답 노트' };
+// '처음 시작하기' 는 에이전트를 돌리는 사람용 글이었으므로 '한 걸음 더' 로 받는다.
+const CAT_OLD = { '처음 시작하기': '한 걸음 더', '해보니': '오답 노트' };
 
 // 오늘 날짜는 한국 시각으로 센다. UTC 로 세면 한국 자정~오전 9시에 '오늘' 글이 내일 글로 취급돼 빠진다.
 const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
@@ -113,7 +116,7 @@ const BOARD = `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><re
 
 const nav = (here) => {
   const items = [
-    ...Object.keys(CAT_INFO).filter((n) => byCat.has(n)).map((n) => [catHref(n) || `/#${info(n).tone}`, n]),
+    ...Object.keys(CAT_INFO).filter((n) => byCat.has(n)).map((n) => [catHref(n) || `/#${info(n).slug}`, n]),
     ['/posts/', '전체 글'],
     ['/about/', '소개'],
   ];
@@ -196,6 +199,7 @@ function hash(s) {
 const TONE = {
   green: { bg: '#E2F1E6', soft: '#C9E7D2', a: '#55C07D', b: '#17784A', pop: '#FFE27A', paper: '#FFFFFF', wood: '#D9713F' },
   warm: { bg: '#FBEBDD', soft: '#F6D6BF', a: '#F0A070', b: '#B4532A', pop: '#FFE27A', paper: '#FFFFFF', wood: '#B4532A' },
+  plain: { bg: '#E8EEF4', soft: '#D3DEEA', a: '#8FA9C6', b: '#3D5878', pop: '#FFE27A', paper: '#FFFFFF', wood: '#3D5878' },
 };
 function thumbSvg(p) {
   const h = hash(p.slug);
@@ -337,7 +341,7 @@ function homeSection(name) {
   const href = catHref(name);
   const more = all.length > max || href
     ? `<a class="more" href="${href || '/posts/'}">${all.length}${i.steps ? '교시' : '편'} 전체 보기 <span aria-hidden="true">→</span></a>` : '';
-  return `<section class="wrap sec" id="${i.tone}" data-tone="${i.tone}">
+  return `<section class="wrap sec" id="${i.slug}" data-tone="${i.tone}">
   <div class="sec-head"><h2>${esc(heading(name))}</h2><p>${esc(i.blurb)}</p>${more}</div>
   ${listing(name, all.slice(0, max))}
 </section>`;
@@ -469,7 +473,7 @@ ${html}
   ${n.prev || n.next || (n.steps && afterClass) ? `<nav class="pager" aria-label="앞뒤 글">
     ${n.prev ? `<a class="prev" href="/posts/${esc(n.prev.slug)}/"><span class="lab">← ${n.steps ? `${n.no - 1}교시` : '이전 글'}</span><span class="ttl">${esc(n.prev.title)}</span></a>` : ''}
     ${n.next ? `<a class="next" href="/posts/${esc(n.next.slug)}/"><span class="lab">${n.steps ? `다음 교시 · ${n.no + 1}교시` : '다음 글'} →</span><span class="ttl">${esc(n.next.title)}</span></a>`
-    : n.steps && afterClass ? `<a class="next" href="${catHref(afterClass) || `/#${info(afterClass).tone}`}"><span class="lab">수업은 여기까지입니다 →</span><span class="ttl">${esc(heading(afterClass))} 보러 가기</span></a>` : ''}
+    : n.steps && afterClass ? `<a class="next" href="${catHref(afterClass) || `/#${info(afterClass).slug}`}"><span class="lab">수업은 여기까지입니다 →</span><span class="ttl">${esc(heading(afterClass))} 보러 가기</span></a>` : ''}
   </nav>` : ''}
   ${n.steps ? `<nav class="plan" aria-label="${esc(heading(p.category))}">
     <p>${esc(heading(p.category))}</p>
