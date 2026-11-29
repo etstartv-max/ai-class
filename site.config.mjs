@@ -7,7 +7,7 @@ export const SITE_NAME = 'AI 클래스';
 // 깃허브 페이지의 프로젝트 저장소는 주소가 'https://계정.github.io/저장소/' 라서 BASE 가 필요하다.
 // 도메인을 사면 SITE_URL 을 그 도메인으로, BASE 를 '' 로 바꾸면 된다.
 export const SITE_URL = 'https://etstartv-max.github.io';
-export const BASE = '/ai-eorini';
+export const BASE = '/ai-class';
 
 // 도메인을 사기 전까지는 검색에 넣지 않는다. 지금 github.io 주소로 색인이 쌓이면
 // 나중에 도메인으로 옮길 때 그 주소들이 전부 바뀌어 버린다 (넘겨 주기는 하지만 깨끗하지 않다).
