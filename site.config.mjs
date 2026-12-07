@@ -24,4 +24,4 @@ export const LOCALE = 'ko_KR';
 export const CATEGORY_MIN = 5;
 
 // 애드센스는 승인 전까지 넣지 않는다. 승인 뒤 여기에 게시자 ID 를 넣으면 코드가 들어간다.
-export const ADSENSE_CLIENT = '';   // 예: 'ca-pub-0000000000000000'
+export const ADSENSE_CLIENT = 'ca-pub-3499693117852626';   // 12/7 심사 넣으며 넣음(소유권 확인용)
