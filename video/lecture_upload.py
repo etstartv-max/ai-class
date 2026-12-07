@@ -130,7 +130,9 @@ def upload(ctx, mp4, s, chapters, dry=False, shot_dir=None, first=True):
         type_into(page, title, s["yt_title"][:100])
         type_into(page, page.locator("#description-textarea #textbox"), body(s, chapters)[:4900] + " ")
         page.wait_for_timeout(1500)
-        page.locator("ytcp-video-metadata-editor-basics, #scrollable-content").first.click(position={"x": 5, "y": 5})
+        # 글 칸에서 손을 뗀다. 예전엔 빈 곳을 눌렀는데, 저장 중이면 흐린 막(dialog-scrim)이
+        #   덮여 있어 클릭이 1분 내내 튕긴다 → 눌러서 떼지 말고 그냥 흐리게 만든다.
+        page.evaluate("document.activeElement && document.activeElement.blur()")
 
         kids = page.locator("tp-yt-paper-radio-button[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]")
         kids.scroll_into_view_if_needed()
@@ -221,6 +223,9 @@ def main():
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--all", action="store_true", help="lectures/ 의 beginner-* 전부")
     ap.add_argument("--dry", action="store_true")
+    # channel_switcher 가 이 크롬을 멈춰 세운 적이 있다(렌더러가 굳는다). 이미 AI 클래스로
+    #   들어와 있으면 거치지 않는 쪽이 안전하다.
+    ap.add_argument("--no-switch", action="store_true", help="채널 전환 화면을 거치지 않는다")
     a = ap.parse_args()
 
     ids = sorted(p.stem for p in (ROOT / "lectures").glob("beginner-*.json")) if a.all else a.ids
@@ -247,10 +252,18 @@ def main():
     with sync_playwright() as pw:
         browser = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{PORT}", timeout=60000)
         ctx = browser.contexts[0]
+        bad = []
         for i, (s, mp4, ch, out) in enumerate(jobs):
-            vid = upload(ctx, mp4, s, ch, a.dry, shot_dir=out, first=(i == 0))
+            try:
+                vid = upload(ctx, mp4, s, ch, a.dry, shot_dir=out, first=(i == 0 and not a.no_switch))
+            except Exception as e:                      # 한 편이 엎어져도 나머지는 올린다
+                log(f"!! {s['id']} 실패: {type(e).__name__}")
+                bad.append(s["id"])
+                continue
             if vid:
                 urls.append((s["id"], note_link(s, vid)))
+        if bad:
+            log("못 올린 것: " + ", ".join(bad))
     for lid, url in urls:
         print(f"{lid}  {url}")
 
