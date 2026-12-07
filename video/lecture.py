@@ -34,7 +34,7 @@ FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 FPS = 30
 OUT_W, OUT_H = 1920, 1080
 VOICE = "ko-KR-SunHiNeural"
-RATE = "+5%"                   # 12/7 사용자 "조금만 빠르게" → "더 빠르게". -6%, -1% 둘 다 늘어졌다.
+RATE = "+15%"                  # 12/7 사용자가 "더 빠르게"를 두 번. -6% → -1% → +5% 다 늘어졌다.
 TAIL = 0.6                     # 말이 끝난 뒤 쉬는 시간(초). 쇼츠보다 길게 둔다.
 CHAPTER_KINDS = ("cover", "agenda", "recap", "end")   # 차례에 넣을 만한 장면
 
