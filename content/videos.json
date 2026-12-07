@@ -1,6 +1,17 @@
 {
   "channel": "https://www.youtube.com/@aiclass_kr",
   "items": [
-    { "id": "Otl7WBdH3sI", "title": "AI 답 그대로 냈다가 벌금 낸 변호사, 세 가지만 확인하세요", "date": "2026-11-29", "post": "check-before-you-trust" }
+    {
+      "id": "MbCtcz5RQ1A",
+      "title": "AI에 붙여 넣기 전에 이것만 지우세요",
+      "date": "2026-12-07",
+      "post": "no-personal-info"
+    },
+    {
+      "id": "Otl7WBdH3sI",
+      "title": "AI 답 그대로 냈다가 벌금 낸 변호사, 세 가지만 확인하세요",
+      "date": "2026-11-29",
+      "post": "check-before-you-trust"
+    }
   ]
 }

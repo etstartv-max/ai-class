@@ -4,6 +4,7 @@ description: 통지서, 메일, 계약서를 AI에 붙여 넣을 때 이름·주
 date: 2026-12-06
 category: 수업
 order: 17
+video: MbCtcz5RQ1A
 ---
 
 이런 적 있으시죠.

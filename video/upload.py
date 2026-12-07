@@ -216,12 +216,13 @@ def add_to_site(s, vid, public_at):
 def git_push(slug, vid):
     def run(*a):
         subprocess.run(["git", *a], cwd=SITE, check=True)
-    run("pull", "--rebase")
+    # 먼저 담고 커밋한 뒤에 pull 한다. 거꾸로 하면 "unstaged changes" 로 rebase 가 거절당한다.
     run("add", "content/videos.json", f"content/posts/{slug}.md", "video")
     msg = SITE / ".git" / "AICLASS_VIDEO_MSG"
     msg.write_text(f"{slug} 쇼츠 올림({vid})\n", encoding="utf-8")
     run("commit", "-F", str(msg))
     msg.unlink()
+    run("-c", "rebase.autoStash=true", "pull", "--rebase")
     run("push")
     log("깃허브에 올림")
 
