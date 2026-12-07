@@ -181,8 +181,9 @@ def build(lid, again=False):
     Image.open(out / "cards" / "000.png").resize((960, 540), Image.LANCZOS).save(out / "preview.png")
     log(f"다 됐다: {final}  ({mmss(total)}, 장면 {len(s['scenes'])}개)")
     log(f"차례 {len(lines)}개 → {out / 'chapters.txt'}")
-    if total < 300:
-        log(f"※ {mmss(total)} 다 — 강의 한 편은 8분은 넘는 게 좋다.")
+    if total < 240:
+        log(f"※ {mmss(total)} 다 — 한 편이 4분을 밑돌면 '강의'로 안 보인다. 바탕 글이 얇은 것이니"
+            f" 강의를 늘리지 말고 글부터 두껍게 쓰는 쪽이 맞다.")
     return final
 
 

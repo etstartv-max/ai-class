@@ -39,16 +39,24 @@ python -X utf8 video\lecture.py beginner-01 --again  # 처음부터 다시
 
 ### 초급반 — AI 를 처음 켜 보는 사람 (8강)
 
-| 강 | 제목 | 바탕 글 | 상태 |
+| 강 | 제목 | 바탕 글 | 길이 |
 | --- | --- | --- | --- |
-| 1 | AI 에게 말 거는 법 — 질문에 붙일 세 가지 | ask-with-three-things, how-to-write-instructions | **만듦 (7:01)** |
-| 2 | 원하는 답이 안 나올 때 다시 묻는 법 | ask-again-five-phrases | 대본 전 |
-| 3 | 붙여 넣기 전에 지워야 하는 것 | no-personal-info | 대본 전 |
-| 4 | AI 말을 어디까지 믿을까 | check-ai-output, check-before-you-trust | 대본 전 |
-| 5 | 긴 글을 요약시키기 | summarize-long-things | 대본 전 |
-| 6 | 표로 정리시키기 | organize-into-table | 대본 전 |
-| 7 | 공짜로 쓸 수 있는 범위 | free-tier-limits | 대본 전 |
-| 8 | 일상에서 써먹기 — 여행·식단·약속 | travel-plan-by-day, fridge-meal-plan, find-a-date-everyone-can | 대본 전 |
+| 1 | AI 에게 말 거는 법 — 질문에 붙일 세 가지 | ask-with-three-things | 5:48 |
+| 2 | 다시 묻는 법 — 다시 시키는 말 다섯 가지 | ask-again-five-phrases | 4:57 |
+| 3 | 붙여 넣기 전에 지울 것 | no-personal-info | 6:01 |
+| 4 | AI 말을 어디까지 믿을까 | check-ai-output | 4:48 |
+| 5 | 긴 글을 세 줄로 | summarize-long-things | 4:03 |
+| 6 | 표로 정리시키기 | organize-into-table | — |
+| 7 | 보내기 전에 한 번 보여 주기 | polish-before-sending | — |
+| 8 | 단톡방에서 날짜 정하기 (+ 전체 되짚기) | find-a-date-everyone-can | — |
+
+처음 짤 때 7강을 '공짜로 쓸 수 있는 범위'(free-tier-limits), 8강을 '일상에서 써먹기'로 잡았다가
+바꿨다. free-tier-limits 는 **에이전트를 돌리는 사람**을 위한 오답 노트라 초급반이 읽을 글이 아니다.
+not-in-search 도 같은 까닭으로 뺐다(사이트 주인용). 바탕 글이 없는 주제는 강의로 만들지 않는다 —
+**글에 없는 말을 지어내지 않는다**가 이 틀의 규칙이다.
+
+8강은 마지막 시간이라 1~8강을 recap 두 장으로 되짚는다. 한 줄로 줄이면
+"AI 는 내 사정을 모른다. 알려 주면 답이 달라지고, 확인은 내가 한다."
 
 ### 중급반 — 혼자 쓰는 것을 넘어 일에 쓰는 사람 (8강, 글부터 더 필요)
 
