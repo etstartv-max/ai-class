@@ -143,10 +143,12 @@ const nav = (here) => {
   return items.map(([href, label]) => `<a href="${href}"${here === href ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('');
 };
 
-function shell({ url, title, description, body, jsonld, image, kind = 'website' }) {
+function shell({ url, title, description, body, jsonld, image, kind = 'website', noAds = false }) {
   const canonical = abs(url);
   const full = url === '/' ? SITE_NAME : `${title} - ${SITE_NAME}`;
-  const ads = ADSENSE_CLIENT
+  // 404 같은 오류 화면에는 광고 코드를 넣지 않는다. 애드센스가 읽을거리 없는 화면의
+  //   광고를 정책 위반으로 본다. 넣을 자리가 아니라 아예 코드를 뺀다.
+  const ads = ADSENSE_CLIENT && !noAds
     ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(ADSENSE_CLIENT)}" crossorigin="anonymous"></script>`
     : '';
   return `<!doctype html>
@@ -526,6 +528,7 @@ for (const p of pages) {
 }
 
 write('404.html', shell({
+  noAds: true,
   url: '/404.html', title: '페이지를 찾지 못했습니다', description: '주소가 바뀌었거나 없는 페이지입니다.',
   body: `<section class="wrap lost">
   ${BOARD}
