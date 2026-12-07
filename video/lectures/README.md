@@ -46,9 +46,9 @@ python -X utf8 video\lecture.py beginner-01 --again  # 처음부터 다시
 | 3 | 붙여 넣기 전에 지울 것 | no-personal-info | 6:01 |
 | 4 | AI 말을 어디까지 믿을까 | check-ai-output | 4:48 |
 | 5 | 긴 글을 세 줄로 | summarize-long-things | 4:03 |
-| 6 | 표로 정리시키기 | organize-into-table | — |
-| 7 | 보내기 전에 한 번 보여 주기 | polish-before-sending | — |
-| 8 | 단톡방에서 날짜 정하기 (+ 전체 되짚기) | find-a-date-everyone-can | — |
+| 6 | 표로 정리시키기 | organize-into-table | 3:49 |
+| 7 | 보내기 전에 한 번 보여 주기 | polish-before-sending | 3:45 |
+| 8 | 단톡방에서 날짜 정하기 (+ 전체 되짚기) | find-a-date-everyone-can | 4:40 |
 
 처음 짤 때 7강을 '공짜로 쓸 수 있는 범위'(free-tier-limits), 8강을 '일상에서 써먹기'로 잡았다가
 바꿨다. free-tier-limits 는 **에이전트를 돌리는 사람**을 위한 오답 노트라 초급반이 읽을 글이 아니다.
