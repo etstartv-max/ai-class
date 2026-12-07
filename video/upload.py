@@ -36,6 +36,21 @@ def log(m):
 
 
 # ── 크롬 ─────────────────────────────────────────────────────────────
+def switch_channel(page):
+    """9333 크롬은 채널을 여럿 쓰므로, 먼저 AI 클래스로 바꿔 둔다.
+
+    다른 채널(탐험가 등)이 켜져 있으면 스튜디오가 403 '이 페이지를 볼 권한이 없습니다' 를 낸다.
+    """
+    page.goto("https://www.youtube.com/channel_switcher?next=%2F", wait_until="domcontentloaded")
+    page.wait_for_timeout(4000)
+    try:
+        page.get_by_text("@aiclass_kr", exact=False).first.click(timeout=8000)
+        page.wait_for_timeout(6000)
+        log("유튜브: AI 클래스 채널로 바꿈")
+    except Exception:
+        log("유튜브: 채널 전환 건너뜀(이미 AI 클래스이거나 화면이 다름)")
+
+
 def chrome_up():
     try:
         urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/version", timeout=2)
@@ -98,6 +113,7 @@ def upload(ctx, mp4, s, when=None, dry=False, shot_dir=None):
                 pass
 
     try:
+        switch_channel(page)
         page.goto(f"{STUDIO}/videos/upload?d=ud", wait_until="domcontentloaded")
         page.wait_for_selector("input[type=file]", state="attached")
         set_file(page, "input[type=file]", mp4)
