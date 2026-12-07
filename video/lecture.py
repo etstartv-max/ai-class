@@ -34,7 +34,7 @@ FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 FPS = 30
 OUT_W, OUT_H = 1920, 1080
 VOICE = "ko-KR-SunHiNeural"
-RATE = "-6%"                   # 쇼츠(-3%)보다 더 느리게. 강의는 받아 적으며 듣는다.
+RATE = "-1%"                   # 12/7 사용자 "조금만 빠르게". -6% 는 늘어져 들렸다.
 TAIL = 0.6                     # 말이 끝난 뒤 쉬는 시간(초). 쇼츠보다 길게 둔다.
 CHAPTER_KINDS = ("cover", "agenda", "recap", "end")   # 차례에 넣을 만한 장면
 
