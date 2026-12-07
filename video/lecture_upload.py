@@ -222,13 +222,24 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--all", action="store_true", help="lectures/ 의 beginner-* 전부")
+    # 유튜브는 하루 네 편까지만 받는다(전화 인증을 안 했으므로). 그래서 한 번에 다 못 올린다.
+    #   --missing 은 LINKS.md 에 아직 없는 것만 골라, 한 번에 네 편까지만 올린다.
+    ap.add_argument("--missing", action="store_true", help="아직 안 올라간 것만, 하루 한도(4편)까지")
+    ap.add_argument("--limit", type=int, default=4, help="한 번에 올릴 최대 편 수")
     ap.add_argument("--dry", action="store_true")
     # channel_switcher 가 이 크롬을 멈춰 세운 적이 있다(렌더러가 굳는다). 이미 AI 클래스로
     #   들어와 있으면 거치지 않는 쪽이 안전하다.
     ap.add_argument("--no-switch", action="store_true", help="채널 전환 화면을 거치지 않는다")
     a = ap.parse_args()
 
-    ids = sorted(p.stem for p in (ROOT / "lectures").glob("beginner-*.json")) if a.all else a.ids
+    ids = sorted(p.stem for p in (ROOT / "lectures").glob("beginner-*.json")) if (a.all or a.missing) else a.ids
+    if a.missing:
+        done = LINKS.read_text(encoding="utf-8") if LINKS.exists() else ""
+        ids = [i for i in ids if f"**{i}**" not in done][:max(0, a.limit)]
+        if not ids:
+            print("다 올라가 있다 — 올릴 것이 없다.")
+            return
+        log("올릴 것: " + ", ".join(ids))
     if not ids:
         sys.exit("올릴 강의를 적어라 (보기: beginner-01, 또는 --all)")
 
