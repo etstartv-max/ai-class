@@ -1,2 +1,1 @@
-# 애드센스 승인 뒤 아래 한 줄을 실제 게시자 ID 로 바꾼다. 승인 전에는 빈 채로 둔다.
-# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+google.com, pub-3499693117852626, DIRECT, f08c47fec0942fa0
