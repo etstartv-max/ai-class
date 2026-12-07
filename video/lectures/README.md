@@ -72,6 +72,26 @@ polish-before-sending, prepare-before-calling, make-quiz-to-memorize, not-in-sea
 (바탕 글: what-is-an-ai-agent, windows-first-agent-setup, two-api-keys,
 pipeline-middle-step-missing, agent-verdict-five-mistakes, sitemap-not-reread)
 
+## 올리기 — 미공개로
+
+```
+python video/lecture_upload.py beginner-01     # 한 편
+python video/lecture_upload.py --all           # 초급반 전부
+python video/lecture_upload.py beginner-01 --dry
+```
+
+**미공개(unlisted)**로 올린다. 검색·추천·채널 목록에 안 나오고, **링크를 아는 사람만** 본다.
+강의를 산 사람에게 링크로 주는 방식이다. 로그인이 필요 없어서 받은 사람이 바로 본다.
+다만 **링크를 받은 사람이 남에게 넘기면 그 사람도 본다** — 자물쇠가 아니라 '문 번호'다.
+올린 주소는 `lectures/LINKS.md` 에 쌓인다.
+
+쇼츠와 다른 점:
+- `tp-yt-paper-radio-button[name=PUBLIC]` 대신 `[name=UNLISTED]`. 고른 뒤 `aria-checked` 를
+  확인하고, 안 골라졌으면 **저장하지 않고 멈춘다**(공개로 올라가면 되돌릴 수 없다).
+- `chapters.txt` 를 설명란에 붙인다 → 유튜브가 영상 아래에 장 단추를 만들어 준다.
+- 사이트 `content/videos.json` 에는 **넣지 않는다.** 파는 것이고, 미공개 영상을 첫 화면에
+  걸어 둘 뜻이 없다.
+
 ## 함정
 
 - **올리는 것은 사람이 정한다.** `lecture.py` 는 만들기만 한다. 유튜브에 올리는 일은 따로 확인을 받는다.
