@@ -10,3 +10,11 @@
   https://youtu.be/f8NZB5S3KR0
 - **beginner-04** — [AI 클래스 초급반 4강] AI는 모를 때 '그럴듯한 것'으로 채웁니다 — 1분 안에 가려내는 법
   https://youtu.be/5c3z-wjjhCQ
+- **beginner-05** — [AI 클래스 초급반 5강] 약관 스무 장을 네 줄로 — 긴 글 줄이는 법과 믿어도 되는 선
+  https://youtu.be/SqPaMSFq4XU
+- **beginner-06** — [AI 클래스 초급반 6강] 요금제 비교가 안 되시나요 — "표로 정리해 줘" 한 줄
+  https://youtu.be/nzlZTPNw8Ao
+- **beginner-07** — [AI 클래스 초급반 7강] 보내기 버튼 앞에서 멈추셨나요 — "고쳐 줘" 라고 하지 마세요
+  https://youtu.be/mqK0estQVSg
+- **beginner-08** — [AI 클래스 초급반 8강·마지막] 모임 날짜 정하다 단톡방만 길어지시나요 — 겹치는 날 찾기
+  https://youtu.be/8pZeJzbAaLE
