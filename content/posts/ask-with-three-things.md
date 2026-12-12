@@ -4,6 +4,7 @@ description: 저녁 메뉴를 추천해 달라고만 물으면 누구나 아는 
 date: 2026-11-29
 category: 수업
 order: 4
+video: 8MpGK8yrAAg
 ---
 
 AI한테 이렇게 묻고 계신가요?
