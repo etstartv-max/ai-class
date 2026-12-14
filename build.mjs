@@ -539,10 +539,11 @@ write('404.html', shell({
 }));
 
 // ── 검색엔진용 ───────────────────────────────────────────────────────────
+const newest = posts[0]?.updated || posts[0]?.date;            // 묵은 글 목록을 구글이 다시 읽게 한다
 const urls = [
-  { loc: '/', pri: '1.0', freq: 'daily' },
-  { loc: '/posts/', pri: '0.8', freq: 'weekly' },
-  ...cats.map((c) => ({ loc: `/category/${c.slug}/`, pri: '0.6', freq: 'weekly' })),
+  { loc: '/', pri: '1.0', freq: 'daily', mod: newest },
+  { loc: '/posts/', pri: '0.8', freq: 'weekly', mod: newest },
+  ...cats.map((c) => ({ loc: `/category/${c.slug}/`, pri: '0.6', freq: 'weekly', mod: c.list[0]?.updated || c.list[0]?.date })),
   ...posts.map((p) => ({ loc: `/posts/${p.slug}/`, pri: '0.9', freq: 'monthly', mod: p.updated || p.date })),
   ...pages.map((p) => ({ loc: `/${p.slug}/`, pri: '0.3', freq: 'yearly' })),
 ];
