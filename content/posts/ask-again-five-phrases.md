@@ -4,6 +4,7 @@ description: AI의 첫 답이 길거나 어렵거나 엉뚱하면 창을 닫는 
 date: 2026-11-29
 category: 수업
 order: 5
+video: KArQf6FDBCk
 ---
 
 AI한테 물었는데 답이 너무 길거나, 어렵거나, 원하던 것이 아닐 때가 있습니다. 그럴 때 이렇게 하고 계신가요?
