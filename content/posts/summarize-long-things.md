@@ -4,6 +4,7 @@ description: 약관, 공지, 긴 기사, 한 시간짜리 영상. 끝까지 읽�
 date: 2026-11-30
 category: 수업
 order: 10
+video: qb6ok2me1qs
 ---
 
 이런 적 있으시죠.
