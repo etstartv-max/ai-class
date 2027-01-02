@@ -4,6 +4,7 @@ description: 외국어로 온 메일과 메시지를 읽고 답하는 법. 번�
 date: 2026-12-01
 category: 수업
 order: 12
+video: 9gAuiMkrB-Y
 ---
 
 이런 적 있으시죠.
